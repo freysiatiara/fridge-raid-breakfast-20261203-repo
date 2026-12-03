@@ -29,6 +29,12 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         f.write(text)
     os.chmod(out, 0o644)
+    # Read-back verification: the written file must match the intended
+    # entry byte-for-byte and carry mode 0644.
+    with open(out, "rb") as f:
+        written = f.read()
+    assert written == text.encode("utf-8"), "entry.txt read-back mismatch"
+    assert (os.stat(out).st_mode & 0o777) == 0o644, "entry.txt mode is not 0644"
 
 
 if __name__ == "__main__":
